@@ -25,6 +25,8 @@ body{margin:0; min-height:100vh; color:var(--text);
 header{padding:28px 20px 10px; max-width:760px; margin:0 auto}
 h1{font-size:26px; margin:0 0 6px; letter-spacing:.5px}
 .sub{color:var(--muted); margin:0; font-size:15px}
+.xlink{display:inline-block; margin-top:12px; color:var(--accent); text-decoration:none; font-size:15px;
+  border:1px solid rgba(255,211,110,.35); border-radius:999px; padding:7px 14px; background:rgba(255,211,110,.06)}
 nav{position:sticky; top:0; z-index:5; background:rgba(15,21,48,.92); backdrop-filter:blur(8px);
   -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
 nav .wrap{display:flex; gap:8px; overflow-x:auto; padding:10px 16px; max-width:760px; margin:0 auto; scrollbar-width:none}
@@ -68,12 +70,19 @@ footer{max-width:760px; margin:28px auto 0; padding:0 20px; color:var(--muted); 
 .pill{justify-self:start; font-size:13px; color:var(--text); border:1px solid var(--line); background:var(--card);
   border-radius:999px; padding:6px 11px; min-height:36px; cursor:pointer; font-family:inherit; white-space:nowrap}
 .pill.on{border-color:rgba(255,211,110,.6); color:var(--accent)}
+#dark{position:fixed; inset:0; z-index:100; background:#000; display:none; touch-action:manipulation;
+  -webkit-user-select:none; user-select:none; cursor:pointer}
+#dark.on{display:block}
+#dark .hint{position:absolute; left:0; right:0; top:45%; text-align:center; color:rgba(255,255,255,.45);
+  font-size:15px; padding:0 24px; transition:opacity 1.5s}
+#dark .hint.fade{opacity:0}
 </style>
 </head>
 <body>
 <header>
   <h1>🌙 給孩子的 66 個床邊故事</h1>
-  <p class="sub">伊索寓言、中國神話、成語、童話、名人故事<br>每則 2 到 5 分鐘，共約 3.5 小時<br>點一下故事就能聽</p>
+  <p class="sub">伊索寓言、中國神話、成語、童話、名人故事<br>每則 2 到 5 分鐘，共約 3.8 小時<br>點一下故事就能聽</p>
+  <a class="xlink" href="long/">🐵 中篇故事：西遊記和更多 →</a>
 </header>
 <nav><div class="wrap" id="chips"></div></nav>
 <main id="list"></main>
@@ -86,38 +95,31 @@ footer{max-width:760px; margin:28px auto 0; padding:0 20px; color:var(--muted); 
     <div class="now"><span class="t" id="nowTitle">點一下故事開始聽</span><span class="c" id="nowCat"></span></div>
     <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="dur">0:00</span></div>
     <div class="ctrl">
-      <button class="pill" id="speedBtn" aria-label="播放速度">速度 1x</button>
+      <span></span>
       <div class="mid">
         <button class="btn" id="prevBtn" aria-label="上一則"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
         <button class="btn play" id="playBtn" aria-label="播放"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
         <button class="btn" id="nextBtn" aria-label="下一則"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
       </div>
-      <button class="pill r" id="sleepBtn" aria-label="睡前定時">定時 關</button>
+      <button class="pill r" id="darkBtn" aria-label="關燈：畫面全黑，故事繼續播">🌙 關燈</button>
     </div>
   </div>
 </div>
+<div id="dark" aria-hidden="true"><div class="hint" id="darkHint"></div></div>
 
 <script>
 const ALBUM = '給孩子的 66 個床邊故事';
 const CATS = ["伊索寓言", "中國神話傳說", "成語・古人小故事", "西洋經典童話", "中外名人小故事"];
-const STORIES = [{"n":1,"t":"龜兔賽跑","c":0,"d":215,"m":"驕傲會輸，一步一步堅持到底才會贏。"},{"n":2,"t":"狼來了","c":0,"d":194,"m":"說謊會失去信任，真的需要幫忙時就沒人相信。"},{"n":3,"t":"螞蟻與蚱蜢","c":0,"d":210,"m":"平常就努力準備，困難來了才不慌。"},{"n":4,"t":"北風與太陽","c":0,"d":178,"m":"溫柔比強迫更有力量。"},{"n":5,"t":"烏鴉喝水","c":0,"d":154,"m":"遇到困難別放棄，動動腦就有辦法。"},{"n":6,"t":"獅子與老鼠","c":0,"d":183,"m":"別看輕弱小的人；受人幫助要記得報答。"},{"n":7,"t":"鄉下老鼠與城市老鼠","c":0,"d":202,"m":"平安知足的日子最可貴。"},{"n":8,"t":"金斧頭銀斧頭","c":0,"d":203,"m":"誠實的人有好報，貪心反而什麼都沒了。"},{"n":9,"t":"狐狸與葡萄","c":0,"d":146,"m":"得不到就說它不好，其實是在騙自己。"},{"n":10,"t":"狐狸與烏鴉","c":0,"d":138,"m":"聽到好聽話先想一想，別被奉承沖昏頭。"},{"n":11,"t":"狐狸請客","c":0,"d":178,"m":"你怎麼對別人，別人就怎麼對你。"},{"n":12,"t":"貪心的狗","c":0,"d":121,"m":"貪心想要更多，連原本有的都會失去。"},{"n":13,"t":"下金蛋的鵝","c":0,"d":160,"m":"太貪心、太心急，會把好東西弄丟。"},{"n":14,"t":"鹿角與細腿","c":0,"d":155,"m":"別只看外表，不起眼的東西可能最有用。"},{"n":15,"t":"盤古開天","c":1,"d":196,"m":"天地、日月、山河是怎麼來的。"},{"n":16,"t":"女媧造人","c":1,"d":172,"m":"人是怎麼來的：女媧用黃土捏出了人。"},{"n":17,"t":"女媧補天","c":1,"d":193,"m":"大災難來了，勇敢站出來修補、承擔。"},{"n":18,"t":"后羿射日","c":1,"d":217,"m":"勇敢為大家除害，也要懂得適可而止。"},{"n":19,"t":"嫦娥奔月","c":1,"d":213,"m":"中秋節的由來，和家人團聚最幸福。"},{"n":20,"t":"夸父追日","c":1,"d":190,"m":"有夢想就勇敢去追，也要量力而為。"},{"n":21,"t":"精衛填海","c":1,"d":175,"m":"再難也不放棄的毅力。"},{"n":22,"t":"神農嚐百草","c":1,"d":205,"m":"為了大家甘願冒險，也認識草藥的由來。"},{"n":23,"t":"燧人氏鑽木取火","c":1,"d":188,"m":"仔細觀察、動手嘗試，就能找到方法。"},{"n":24,"t":"大禹治水","c":1,"d":199,"m":"用對方法、負起責任，堵不如疏。"},{"n":25,"t":"倉頡造字","c":1,"d":181,"m":"文字是怎麼來的：從觀察生活裡想出辦法。"},{"n":26,"t":"牛郎織女","c":1,"d":239,"m":"七夕的由來，家人之間的愛不會分開。"},{"n":27,"t":"年獸","c":1,"d":211,"m":"過年為什麼要貼春聯、放鞭炮。"},{"n":28,"t":"十二生肖的由來","c":1,"d":219,"m":"答應朋友的事要做到，第一名也要公平得到。"},{"n":29,"t":"守株待兔","c":2,"d":170,"m":"別想不勞而獲，靠運氣不如靠努力。"},{"n":30,"t":"揠苗助長","c":2,"d":161,"m":"急著求快反而壞事，成長需要時間。"},{"n":31,"t":"刻舟求劍","c":2,"d":147,"m":"情況變了，做法也要跟著變。"},{"n":32,"t":"畫蛇添足","c":2,"d":150,"m":"多此一舉，反而把事情搞砸。"},{"n":33,"t":"亡羊補牢","c":2,"d":142,"m":"做錯了趕快改，永遠不嫌晚。"},{"n":34,"t":"井底之蛙","c":2,"d":143,"m":"外面的世界很大，要多看多學。"},{"n":35,"t":"朝三暮四","c":2,"d":139,"m":"別只看表面，要看清事情的本質。"},{"n":36,"t":"狐假虎威","c":2,"d":175,"m":"借別人的勢力嚇人，不是真本事。"},{"n":37,"t":"自相矛盾","c":2,"d":135,"m":"說話要前後一致，不要誇大。"},{"n":38,"t":"愚公移山","c":2,"d":194,"m":"只要堅持不懈，再大的困難也能克服。"},{"n":39,"t":"鷸蚌相爭","c":2,"d":149,"m":"兩邊僵持不讓，最後讓別人撿了便宜。"},{"n":40,"t":"鐵杵磨成針","c":2,"d":189,"m":"只要肯下功夫，就沒有做不到的事。"},{"n":41,"t":"孔融讓梨","c":2,"d":136,"m":"懂得禮讓，尊敬兄長、照顧弟弟。"},{"n":42,"t":"司馬光砸缸","c":2,"d":160,"m":"遇到危險要冷靜，換個方法解決問題。"},{"n":43,"t":"曹沖稱象","c":2,"d":163,"m":"動腦想辦法，把大問題變成小問題。"},{"n":44,"t":"曾子殺豬","c":2,"d":126,"m":"答應孩子的事也要做到，大人要以身作則。"},{"n":45,"t":"孟母三遷","c":2,"d":157,"m":"環境會影響一個人，媽媽用心良苦。"},{"n":46,"t":"鑿壁偷光","c":2,"d":160,"m":"再困難也能想辦法努力學習。"},{"n":47,"t":"三隻小豬","c":3,"d":254,"m":"做事踏實不偷懶，房子才蓋得牢。"},{"n":48,"t":"小紅帽","c":3,"d":222,"m":"聽爸媽的話，別相信陌生人、別離開大路。"},{"n":49,"t":"灰姑娘","c":3,"d":263,"m":"善良和勇氣會帶來好結果。"},{"n":50,"t":"白雪公主","c":3,"d":300,"m":"嫉妒會讓人變壞；陌生人給的東西不要亂吃。"},{"n":51,"t":"糖果屋","c":3,"d":262,"m":"兄妹互相照顧，靠機智脫險。"},{"n":52,"t":"傑克與魔豆","c":3,"d":258,"m":"勇敢又機智，把巨人搶走的東西還給大家。"},{"n":53,"t":"金髮女孩與三隻熊","c":3,"d":231,"m":"不可以隨便進別人家，做錯事要說對不起。"},{"n":54,"t":"醜小鴨","c":3,"d":239,"m":"每個人都不一樣，都有屬於自己的美麗。"},{"n":55,"t":"國王的新衣","c":3,"d":223,"m":"要有說真話的勇氣，別為了面子說謊。"},{"n":56,"t":"賣火柴的小女孩","c":3,"d":235,"m":"關懷需要幫助的人，給別人一點溫暖。"},{"n":57,"t":"小美人魚","c":3,"d":240,"m":"真心對人好，別人也會看見你的好。"},{"n":58,"t":"青蛙王子","c":3,"d":214,"m":"答應別人的事就要做到，不要只看外表。"},{"n":59,"t":"不來梅樂隊","c":3,"d":238,"m":"同心協力，就能找到屬於自己的快樂。"},{"n":60,"t":"小紅母雞","c":3,"d":205,"m":"一起付出，才能一起分享成果。"},{"n":61,"t":"石頭湯","c":3,"d":190,"m":"每個人分享一點點，就能變出一大鍋美味。"},{"n":62,"t":"華盛頓與櫻桃樹","c":4,"d":159,"m":"做錯事勇敢承認，誠實比什麼都可貴。"},{"n":63,"t":"愛迪生孵蛋","c":4,"d":171,"m":"有問題就去問，有想法就動手試試看。"},{"n":64,"t":"誠實的林肯","c":4,"d":180,"m":"誠實守信，再小的事也不馬虎。"},{"n":65,"t":"蔡倫造紙","c":4,"d":173,"m":"仔細觀察、不停嘗試，發明能改變世界。"},{"n":66,"t":"海倫凱勒","c":4,"d":197,"m":"只要不放棄，再難的事情也能做到。"}];
+const STORIES = [{"n":1,"t":"龜兔賽跑","c":0,"d":234,"m":"驕傲會輸，一步一步堅持到底才會贏。"},{"n":2,"t":"狼來了","c":0,"d":211,"m":"說謊會失去信任，真的需要幫忙時就沒人相信。"},{"n":3,"t":"螞蟻與蚱蜢","c":0,"d":228,"m":"平常就努力準備，困難來了才不慌。"},{"n":4,"t":"北風與太陽","c":0,"d":194,"m":"溫柔比強迫更有力量。"},{"n":5,"t":"烏鴉喝水","c":0,"d":168,"m":"遇到困難別放棄，動動腦就有辦法。"},{"n":6,"t":"獅子與老鼠","c":0,"d":199,"m":"別看輕弱小的人；受人幫助要記得報答。"},{"n":7,"t":"鄉下老鼠與城市老鼠","c":0,"d":220,"m":"平安知足的日子最可貴。"},{"n":8,"t":"金斧頭銀斧頭","c":0,"d":220,"m":"誠實的人有好報，貪心反而什麼都沒了。"},{"n":9,"t":"狐狸與葡萄","c":0,"d":158,"m":"得不到就說它不好，其實是在騙自己。"},{"n":10,"t":"狐狸與烏鴉","c":0,"d":150,"m":"聽到好聽話先想一想，別被奉承沖昏頭。"},{"n":11,"t":"狐狸請客","c":0,"d":194,"m":"你怎麼對別人，別人就怎麼對你。"},{"n":12,"t":"貪心的狗","c":0,"d":131,"m":"貪心想要更多，連原本有的都會失去。"},{"n":13,"t":"下金蛋的鵝","c":0,"d":174,"m":"太貪心、太心急，會把好東西弄丟。"},{"n":14,"t":"鹿角與細腿","c":0,"d":169,"m":"別只看外表，不起眼的東西可能最有用。"},{"n":15,"t":"盤古開天","c":1,"d":213,"m":"天地、日月、山河是怎麼來的。"},{"n":16,"t":"女媧造人","c":1,"d":187,"m":"人是怎麼來的：女媧用黃土捏出了人。"},{"n":17,"t":"女媧補天","c":1,"d":209,"m":"大災難來了，勇敢站出來修補、承擔。"},{"n":18,"t":"后羿射日","c":1,"d":236,"m":"勇敢為大家除害，也要懂得適可而止。"},{"n":19,"t":"嫦娥奔月","c":1,"d":232,"m":"中秋節的由來，和家人團聚最幸福。"},{"n":20,"t":"夸父追日","c":1,"d":207,"m":"有夢想就勇敢去追，也要量力而為。"},{"n":21,"t":"精衛填海","c":1,"d":190,"m":"再難也不放棄的毅力。"},{"n":22,"t":"神農嚐百草","c":1,"d":222,"m":"為了大家甘願冒險，也認識草藥的由來。"},{"n":23,"t":"燧人氏鑽木取火","c":1,"d":205,"m":"仔細觀察、動手嘗試，就能找到方法。"},{"n":24,"t":"大禹治水","c":1,"d":216,"m":"用對方法、負起責任，堵不如疏。"},{"n":25,"t":"倉頡造字","c":1,"d":197,"m":"文字是怎麼來的：從觀察生活裡想出辦法。"},{"n":26,"t":"牛郎織女","c":1,"d":260,"m":"七夕的由來，家人之間的愛不會分開。"},{"n":27,"t":"年獸","c":1,"d":230,"m":"過年為什麼要貼春聯、放鞭炮。"},{"n":28,"t":"十二生肖的由來","c":1,"d":238,"m":"答應朋友的事要做到，第一名也要公平得到。"},{"n":29,"t":"守株待兔","c":2,"d":185,"m":"別想不勞而獲，靠運氣不如靠努力。"},{"n":30,"t":"揠苗助長","c":2,"d":175,"m":"急著求快反而壞事，成長需要時間。"},{"n":31,"t":"刻舟求劍","c":2,"d":160,"m":"情況變了，做法也要跟著變。"},{"n":32,"t":"畫蛇添足","c":2,"d":163,"m":"多此一舉，反而把事情搞砸。"},{"n":33,"t":"亡羊補牢","c":2,"d":154,"m":"做錯了趕快改，永遠不嫌晚。"},{"n":34,"t":"井底之蛙","c":2,"d":156,"m":"外面的世界很大，要多看多學。"},{"n":35,"t":"朝三暮四","c":2,"d":151,"m":"別只看表面，要看清事情的本質。"},{"n":36,"t":"狐假虎威","c":2,"d":191,"m":"借別人的勢力嚇人，不是真本事。"},{"n":37,"t":"自相矛盾","c":2,"d":147,"m":"說話要前後一致，不要誇大。"},{"n":38,"t":"愚公移山","c":2,"d":211,"m":"只要堅持不懈，再大的困難也能克服。"},{"n":39,"t":"鷸蚌相爭","c":2,"d":162,"m":"兩邊僵持不讓，最後讓別人撿了便宜。"},{"n":40,"t":"鐵杵磨成針","c":2,"d":206,"m":"只要肯下功夫，就沒有做不到的事。"},{"n":41,"t":"孔融讓梨","c":2,"d":148,"m":"懂得禮讓，尊敬兄長、照顧弟弟。"},{"n":42,"t":"司馬光砸缸","c":2,"d":173,"m":"遇到危險要冷靜，換個方法解決問題。"},{"n":43,"t":"曹沖稱象","c":2,"d":177,"m":"動腦想辦法，把大問題變成小問題。"},{"n":44,"t":"曾子殺豬","c":2,"d":137,"m":"答應孩子的事也要做到，大人要以身作則。"},{"n":45,"t":"孟母三遷","c":2,"d":171,"m":"環境會影響一個人，媽媽用心良苦。"},{"n":46,"t":"鑿壁偷光","c":2,"d":174,"m":"再困難也能想辦法努力學習。"},{"n":47,"t":"三隻小豬","c":3,"d":276,"m":"做事踏實不偷懶，房子才蓋得牢。"},{"n":48,"t":"小紅帽","c":3,"d":241,"m":"聽爸媽的話，別相信陌生人、別離開大路。"},{"n":49,"t":"灰姑娘","c":3,"d":285,"m":"善良和勇氣會帶來好結果。"},{"n":50,"t":"白雪公主","c":3,"d":326,"m":"嫉妒會讓人變壞；陌生人給的東西不要亂吃。"},{"n":51,"t":"糖果屋","c":3,"d":285,"m":"兄妹互相照顧，靠機智脫險。"},{"n":52,"t":"傑克與魔豆","c":3,"d":281,"m":"勇敢又機智，把巨人搶走的東西還給大家。"},{"n":53,"t":"金髮女孩與三隻熊","c":3,"d":251,"m":"不可以隨便進別人家，做錯事要說對不起。"},{"n":54,"t":"醜小鴨","c":3,"d":260,"m":"每個人都不一樣，都有屬於自己的美麗。"},{"n":55,"t":"國王的新衣","c":3,"d":243,"m":"要有說真話的勇氣，別為了面子說謊。"},{"n":56,"t":"賣火柴的小女孩","c":3,"d":256,"m":"關懷需要幫助的人，給別人一點溫暖。"},{"n":57,"t":"小美人魚","c":3,"d":261,"m":"真心對人好，別人也會看見你的好。"},{"n":58,"t":"青蛙王子","c":3,"d":233,"m":"答應別人的事就要做到，不要只看外表。"},{"n":59,"t":"不來梅樂隊","c":3,"d":258,"m":"同心協力，就能找到屬於自己的快樂。"},{"n":60,"t":"小紅母雞","c":3,"d":223,"m":"一起付出，才能一起分享成果。"},{"n":61,"t":"石頭湯","c":3,"d":207,"m":"每個人分享一點點，就能變出一大鍋美味。"},{"n":62,"t":"華盛頓與櫻桃樹","c":4,"d":173,"m":"做錯事勇敢承認，誠實比什麼都可貴。"},{"n":63,"t":"愛迪生孵蛋","c":4,"d":186,"m":"有問題就去問，有想法就動手試試看。"},{"n":64,"t":"誠實的林肯","c":4,"d":195,"m":"誠實守信，再小的事也不馬虎。"},{"n":65,"t":"蔡倫造紙","c":4,"d":188,"m":"仔細觀察、不停嘗試，發明能改變世界。"},{"n":66,"t":"海倫凱勒","c":4,"d":214,"m":"只要不放棄，再難的事情也能做到。"}];
 
 const $ = id => document.getElementById(id);
 const audio = new Audio();
 audio.preload = 'none';
 const KEY = 'bedtime-stories-v1';
-const SPEEDS = [1, 1.2, 0.85];
-const SLEEP = [
-  {label: '定時 關'},
-  {label: '播完這則停', end: true},
-  {label: '15 分鐘', min: 15},
-  {label: '30 分鐘', min: 30},
-  {label: '60 分鐘', min: 60}
-];
 let cur = -1, resumeAt = 0, pendingSeek = 0, seeking = false;
-let speedIdx = 0, sleepMode = 0, sleepEndAt = 0, sleepTimer = null;
 
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fileOf = s => 'audio/' + String(s.n).padStart(2, '0') + '.mp3';
 function save(index, time) {
   try { localStorage.setItem(KEY, JSON.stringify({i: index, t: Math.floor(time || 0)})); } catch (e) {}
 }
@@ -128,6 +130,7 @@ function loadSaved() {
 // story list
 CATS.forEach((name, ci) => {
   const items = STORIES.filter(s => s.c === ci);
+  if (!items.length) return;
   const chip = document.createElement('a');
   chip.href = '#cat' + ci;
   chip.textContent = name;
@@ -198,11 +201,71 @@ function setMedia() {
   }
 }
 
+// Download the coming stories while the network is there. When the screen is off, the phone
+// may cut the network; the next story then still starts from the downloaded copy.
+const AUDIO_CACHE = KEY + '-audio';
+let ready = null;     // {i, url}: the next story, already loaded from the downloaded copy
+let current = null;   // blob URL of the story playing now, if it came from a downloaded copy
+let fetching = false;
+function upcoming(from) {
+  const out = [];
+  let sum = 0;
+  for (let i = from + 1; i < STORIES.length && sum < 2700 && out.length < 25; i++) {
+    out.push(i);
+    sum += STORIES[i].d;
+  }
+  return out;
+}
+async function openCache() {
+  try { return 'caches' in window ? await caches.open(AUDIO_CACHE) : null; } catch (e) { return null; }
+}
+async function prepareNext() {
+  const i = cur + 1;
+  if (i >= STORIES.length || (ready && ready.i === i)) return;
+  try {
+    const c = await openCache();
+    const r = c && await c.match(fileOf(STORIES[i]));
+    if (!r) return;
+    const url = URL.createObjectURL(await r.blob());
+    if (cur + 1 !== i) { URL.revokeObjectURL(url); return; }
+    if (ready) URL.revokeObjectURL(ready.url);
+    ready = {i, url};
+  } catch (e) {}
+}
+async function prefetch() {
+  if (fetching || cur < 0) return;
+  fetching = true;
+  try {
+    const c = await openCache();
+    if (!c) return;
+    const want = [cur, ...upcoming(cur)];
+    const keep = new Set(want.map(i => new URL(fileOf(STORIES[i]), location.href).href));
+    for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
+    for (const i of want) {
+      const url = fileOf(STORIES[i]);
+      if (!(await c.match(url))) {
+        const r = await fetch(url);
+        if (r.status === 200) await c.put(url, r);
+      }
+      if (i === cur + 1) await prepareNext();
+    }
+  } catch (e) {
+  } finally {
+    fetching = false;
+  }
+  prepareNext();
+}
+
 function play(i, at) {
   cur = i;
   const s = STORIES[i];
-  audio.src = 'audio/' + String(s.n).padStart(2, '0') + '.mp3';
-  audio.playbackRate = SPEEDS[speedIdx];
+  let src = fileOf(s);
+  if (ready && ready.i === i) { src = ready.url; ready = null; }
+  else if (ready) { URL.revokeObjectURL(ready.url); ready = null; }
+  const old = current;
+  current = src.startsWith('blob:') ? src : null;
+  audio.src = src;
+  if (old && old !== current) URL.revokeObjectURL(old);
   pendingSeek = at || 0;
   resumeAt = 0;
   $('cur').textContent = fmt(pendingSeek);
@@ -212,6 +275,7 @@ function play(i, at) {
   setMedia();
   audio.play().catch(() => setIcon(false));
   save(i, pendingSeek);
+  prefetch();
 }
 function toggle() {
   if (cur < 0) { play(0, 0); return; }
@@ -227,9 +291,30 @@ function next() {
   if (cur < STORIES.length - 1) play(cur + 1, 0);
 }
 
+// If a story cannot load (for example the network was cut), try again a few times,
+// using the downloaded copy when there is one.
+let retries = 0;
+audio.addEventListener('playing', () => { retries = 0; });
+audio.addEventListener('error', () => {
+  if (cur < 0 || retries >= 5) { setIcon(false); return; }
+  retries++;
+  const i = cur, t = audio.currentTime || 0;
+  setTimeout(async () => {
+    if (cur !== i) return;
+    try {
+      const c = await openCache();
+      const r = c && await c.match(fileOf(STORIES[i]));
+      if (r) {
+        if (ready) URL.revokeObjectURL(ready.url);
+        ready = {i, url: URL.createObjectURL(await r.blob())};
+      }
+    } catch (e) {}
+    play(i, t);
+  }, 3000 * retries);
+});
+
 audio.addEventListener('loadedmetadata', () => {
   if (pendingSeek) { try { audio.currentTime = pendingSeek; } catch (e) {} pendingSeek = 0; }
-  audio.playbackRate = SPEEDS[speedIdx];
 });
 audio.addEventListener('play', () => {
   setIcon(true);
@@ -248,17 +333,9 @@ audio.addEventListener('timeupdate', () => {
   $('dur').textContent = fmt(d);
   if (!seeking && d) $('seek').value = Math.round(audio.currentTime / d * 1000);
   if (Date.now() - lastSaved > 5000) { lastSaved = Date.now(); save(cur, audio.currentTime); }
-  if (SLEEP[sleepMode].min && Date.now() >= sleepEndAt) { audio.pause(); setSleep(0); }
 });
 audio.addEventListener('ended', () => {
-  if (SLEEP[sleepMode].end) {
-    setSleep(0);
-    setIcon(false);
-    if (cur < STORIES.length - 1) { save(cur + 1, 0); }
-    $('nowTitle').textContent = '晚安 🌙';
-    return;
-  }
-  if (cur < STORIES.length - 1) next(); else setIcon(false);
+  if (cur < STORIES.length - 1) next(); else { setIcon(false); letScreenSleep(); }
 });
 
 const seek = $('seek');
@@ -276,33 +353,52 @@ seek.addEventListener('change', () => {
 $('playBtn').addEventListener('click', toggle);
 $('prevBtn').addEventListener('click', prev);
 $('nextBtn').addEventListener('click', next);
-$('speedBtn').addEventListener('click', () => {
-  speedIdx = (speedIdx + 1) % SPEEDS.length;
-  audio.playbackRate = SPEEDS[speedIdx];
-  $('speedBtn').textContent = '速度 ' + SPEEDS[speedIdx] + 'x';
-  $('speedBtn').classList.toggle('on', speedIdx !== 0);
-});
-
-function setSleep(m) {
-  sleepMode = m;
-  clearInterval(sleepTimer);
-  sleepTimer = null;
-  const o = SLEEP[m];
-  $('sleepBtn').classList.toggle('on', m !== 0);
-  if (o.min) {
-    sleepEndAt = Date.now() + o.min * 60000;
-    sleepTimer = setInterval(tickSleep, 15000);
-    tickSleep();
+// Lights off: the screen turns fully black but stays on, so the phone does not go into its
+// screen-off power saving and the stories keep playing. Tap twice to come back.
+let wakeLock = null, darkOn = false, lastTap = 0, hintTimer = null;
+async function keepScreenOn() {
+  if (wakeLock) return true;
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return false;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+    return true;
+  } catch (e) { return false; }
+}
+function letScreenSleep() {
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+function hint(text) {
+  const h = $('darkHint');
+  h.textContent = text;
+  h.classList.remove('fade');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => h.classList.add('fade'), 3500);
+}
+async function setDark(on) {
+  darkOn = on;
+  $('dark').classList.toggle('on', on);
+  if (on) {
+    if (audio.paused) toggle();
+    try {
+      if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI: 'hide'});
+    } catch (e) {}
+    const ok = await keepScreenOn();
+    hint(ok ? '故事會繼續播，點兩下螢幕回來' : '這個瀏覽器沒辦法讓螢幕保持開著，建議改用 Chrome。點兩下螢幕回來');
   } else {
-    $('sleepBtn').textContent = o.label;
+    letScreenSleep();
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
   }
 }
-function tickSleep() {
-  const left = sleepEndAt - Date.now();
-  if (left <= 0) { audio.pause(); setSleep(0); return; }
-  $('sleepBtn').textContent = '剩 ' + Math.ceil(left / 60000) + ' 分鐘';
-}
-$('sleepBtn').addEventListener('click', () => setSleep((sleepMode + 1) % SLEEP.length));
+$('darkBtn').addEventListener('click', () => setDark(true));
+$('dark').addEventListener('click', () => {
+  const t = Date.now();
+  if (t - lastTap < 450) { lastTap = 0; setDark(false); }
+  else { lastTap = t; hint('再點一下就回來'); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (darkOn && document.visibilityState === 'visible' && !audio.paused) keepScreenOn();
+});
 
 // pick up where the listener stopped last time
 const saved = loadSaved();

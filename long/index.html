@@ -81,7 +81,7 @@ footer{max-width:760px; margin:28px auto 0; padding:0 20px; color:var(--muted); 
 <body>
 <header>
   <h1>🌙 給孩子的中篇床邊故事</h1>
-  <p class="sub">西遊記、世界經典童話、一千零一夜、中國經典故事、名人故事<br>目前 3 則，每則 10 到 11 分鐘，共約 31 分鐘，陸續增加中<br>點一下故事就能聽</p>
+  <p class="sub">西遊記、世界經典童話、一千零一夜、中國經典故事、名人故事<br>目前 3 則，每則 10 到 12 分鐘，共約 34 分鐘，陸續增加中<br>點一下故事就能聽</p>
   <a class="xlink" href="../">← 短篇故事（66 則，每則 2～5 分鐘）</a>
 </header>
 <nav><div class="wrap" id="chips"></div></nav>
@@ -95,7 +95,7 @@ footer{max-width:760px; margin:28px auto 0; padding:0 20px; color:var(--muted); 
     <div class="now"><span class="t" id="nowTitle">點一下故事開始聽</span><span class="c" id="nowCat"></span></div>
     <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="dur">0:00</span></div>
     <div class="ctrl">
-      <button class="pill" id="speedBtn" aria-label="播放速度">速度 1x</button>
+      <span></span>
       <div class="mid">
         <button class="btn" id="prevBtn" aria-label="上一則"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
         <button class="btn play" id="playBtn" aria-label="播放"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
@@ -110,15 +110,13 @@ footer{max-width:760px; margin:28px auto 0; padding:0 20px; color:var(--muted); 
 <script>
 const ALBUM = '給孩子的中篇床邊故事';
 const CATS = ["西遊記", "西洋經典長篇", "世界經典童話", "一千零一夜", "中國經典故事", "中外名人故事"];
-const STORIES = [{"n":1,"t":"石猴出世","c":0,"d":639,"m":"又勇敢、又願意努力學習，就會越來越厲害。"},{"n":2,"t":"拜師學藝","c":0,"d":576,"m":"學本領要有耐心，學會了也要謙虛，不要拿來炫耀。"},{"n":3,"t":"龍宮借寶","c":0,"d":653,"m":"小小的工作認真做也很了不起；生氣時先深呼吸，再好好說。"}];
+const STORIES = [{"n":1,"t":"石猴出世","c":0,"d":694,"m":"又勇敢、又願意努力學習，就會越來越厲害。"},{"n":2,"t":"拜師學藝","c":0,"d":626,"m":"學本領要有耐心，學會了也要謙虛，不要拿來炫耀。"},{"n":3,"t":"龍宮借寶","c":0,"d":710,"m":"小小的工作認真做也很了不起；生氣時先深呼吸，再好好說。"}];
 
 const $ = id => document.getElementById(id);
 const audio = new Audio();
 audio.preload = 'none';
 const KEY = 'bedtime-stories-long-v1';
-const SPEEDS = [1, 1.2, 0.85];
 let cur = -1, resumeAt = 0, pendingSeek = 0, seeking = false;
-let speedIdx = 0;
 
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const fileOf = s => 'audio/' + String(s.n).padStart(2, '0') + '.mp3';
@@ -268,7 +266,6 @@ function play(i, at) {
   current = src.startsWith('blob:') ? src : null;
   audio.src = src;
   if (old && old !== current) URL.revokeObjectURL(old);
-  audio.playbackRate = SPEEDS[speedIdx];
   pendingSeek = at || 0;
   resumeAt = 0;
   $('cur').textContent = fmt(pendingSeek);
@@ -318,7 +315,6 @@ audio.addEventListener('error', () => {
 
 audio.addEventListener('loadedmetadata', () => {
   if (pendingSeek) { try { audio.currentTime = pendingSeek; } catch (e) {} pendingSeek = 0; }
-  audio.playbackRate = SPEEDS[speedIdx];
 });
 audio.addEventListener('play', () => {
   setIcon(true);
@@ -357,12 +353,6 @@ seek.addEventListener('change', () => {
 $('playBtn').addEventListener('click', toggle);
 $('prevBtn').addEventListener('click', prev);
 $('nextBtn').addEventListener('click', next);
-$('speedBtn').addEventListener('click', () => {
-  speedIdx = (speedIdx + 1) % SPEEDS.length;
-  audio.playbackRate = SPEEDS[speedIdx];
-  $('speedBtn').textContent = '速度 ' + SPEEDS[speedIdx] + 'x';
-  $('speedBtn').classList.toggle('on', speedIdx !== 0);
-});
 // Lights off: the screen turns fully black but stays on, so the phone does not go into its
 // screen-off power saving and the stories keep playing. Tap twice to come back.
 let wakeLock = null, darkOn = false, lastTap = 0, hintTimer = null;

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1530">
+<title>給孩子的中篇床邊故事</title>
+<meta name="description" content="西遊記、世界經典童話、一千零一夜、中國經典故事和名人故事，每則 10 到 20 分鐘。">
+<meta property="og:title" content="給孩子的中篇床邊故事">
+<meta property="og:description" content="西遊記、世界經典童話、一千零一夜、中國經典故事和名人故事，每則 10 到 20 分鐘。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<style>
+:root{
+  --bg1:#0f1530; --bg2:#1c2552; --card:rgba(255,255,255,.06); --card-hi:rgba(255,211,110,.14);
+  --line:rgba(255,255,255,.10); --text:#f4f1e8; --muted:#b8b6c8; --accent:#ffd36e; --accent-ink:#2a2208;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:64px}
+body{margin:0; min-height:100vh; color:var(--text);
+  background:linear-gradient(180deg,var(--bg1),var(--bg2) 60%,#232c5e) fixed;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:17px; line-height:1.55; padding-bottom:calc(160px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color:transparent}
+header{padding:28px 20px 10px; max-width:760px; margin:0 auto}
+h1{font-size:26px; margin:0 0 6px; letter-spacing:.5px}
+.sub{color:var(--muted); margin:0; font-size:15px}
+.xlink{display:inline-block; margin-top:12px; color:var(--accent); text-decoration:none; font-size:15px;
+  border:1px solid rgba(255,211,110,.35); border-radius:999px; padding:7px 14px; background:rgba(255,211,110,.06)}
+nav{position:sticky; top:0; z-index:5; background:rgba(15,21,48,.92); backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+nav .wrap{display:flex; gap:8px; overflow-x:auto; padding:10px 16px; max-width:760px; margin:0 auto; scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{flex:none; color:var(--text); text-decoration:none; font-size:14px; padding:7px 12px; border-radius:999px;
+  border:1px solid var(--line); background:var(--card)}
+main{max-width:760px; margin:0 auto; padding:4px 16px}
+section{margin-top:22px}
+h2{font-size:19px; margin:0 0 10px; color:var(--accent); font-weight:600}
+h2 small{color:var(--muted); font-weight:400; font-size:14px; margin-left:8px}
+ol{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.story{width:100%; display:flex; gap:12px; align-items:flex-start; text-align:left; color:inherit; font:inherit;
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; cursor:pointer}
+.story:active{transform:scale(.99)}
+.story .num{flex:none; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:14px;
+  font-weight:600; background:rgba(255,255,255,.08); color:var(--muted)}
+.story .body{flex:1; min-width:0}
+.story .title{font-size:17px; font-weight:600; display:flex; justify-content:space-between; gap:8px}
+.story .dur{flex:none; color:var(--muted); font-weight:400; font-size:13px; padding-top:2px; font-variant-numeric:tabular-nums}
+.story .moral{display:block; color:var(--muted); font-size:14px; margin-top:2px}
+.story.playing{background:var(--card-hi); border-color:rgba(255,211,110,.45)}
+.story.playing .num{background:var(--accent); color:var(--accent-ink)}
+footer{max-width:760px; margin:28px auto 0; padding:0 20px; color:var(--muted); font-size:13px}
+.player{position:fixed; left:0; right:0; bottom:0; z-index:10; background:rgba(12,17,40,.96);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid var(--line);
+  padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.player .wrap{max-width:760px; margin:0 auto}
+.now{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.now .t{font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.now .c{color:var(--muted); font-size:13px; flex:none}
+.bar{display:flex; align-items:center; gap:8px; margin:4px 0 2px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+.bar input{flex:1; accent-color:var(--accent); height:28px; margin:0}
+.ctrl{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px}
+.ctrl .mid{display:flex; align-items:center; gap:14px}
+.ctrl .r{justify-self:end}
+.btn{background:none; border:0; color:var(--text); cursor:pointer; padding:6px; border-radius:12px; min-width:44px;
+  min-height:44px; display:grid; place-items:center}
+.btn svg{width:26px; height:26px; fill:currentColor}
+.btn.play{background:var(--accent); color:var(--accent-ink); width:56px; height:56px; border-radius:50%}
+.btn.play svg{width:28px; height:28px}
+.pill{justify-self:start; font-size:13px; color:var(--text); border:1px solid var(--line); background:var(--card);
+  border-radius:999px; padding:6px 11px; min-height:36px; cursor:pointer; font-family:inherit; white-space:nowrap}
+.pill.on{border-color:rgba(255,211,110,.6); color:var(--accent)}
+#dark{position:fixed; inset:0; z-index:100; background:#000; display:none; touch-action:manipulation;
+  -webkit-user-select:none; user-select:none; cursor:pointer}
+#dark.on{display:block}
+#dark .hint{position:absolute; left:0; right:0; top:45%; text-align:center; color:rgba(255,255,255,.45);
+  font-size:15px; padding:0 24px; transition:opacity 1.5s}
+#dark .hint.fade{opacity:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌙 給孩子的中篇床邊故事</h1>
+  <p class="sub">西遊記、世界經典童話、一千零一夜、中國經典故事、名人故事<br>目前 3 則，每則 10 到 11 分鐘，共約 31 分鐘，陸續增加中<br>點一下故事就能聽</p>
+  <a class="xlink" href="../">← 短篇故事（66 則，每則 2～5 分鐘）</a>
+</header>
+<nav><div class="wrap" id="chips"></div></nav>
+<main id="list"></main>
+<footer>
+  <p>這些故事是西遊記、經典童話和名人故事的改寫版，有些情節改成適合小小孩的溫和版本。<br>文字由 AI（Claude）改寫，配音由 AI（Google Gemini 語音）製作。</p>
+</footer>
+
+<div class="player">
+  <div class="wrap">
+    <div class="now"><span class="t" id="nowTitle">點一下故事開始聽</span><span class="c" id="nowCat"></span></div>
+    <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="播放進度"><span id="dur">0:00</span></div>
+    <div class="ctrl">
+      <button class="pill" id="speedBtn" aria-label="播放速度">速度 1x</button>
+      <div class="mid">
+        <button class="btn" id="prevBtn" aria-label="上一則"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button class="btn play" id="playBtn" aria-label="播放"><svg viewBox="0 0 24 24" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn" id="nextBtn" aria-label="下一則"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+      </div>
+      <button class="pill r" id="darkBtn" aria-label="關燈：畫面全黑，故事繼續播">🌙 關燈</button>
+    </div>
+  </div>
+</div>
+<div id="dark" aria-hidden="true"><div class="hint" id="darkHint"></div></div>
+
+<script>
+const ALBUM = '給孩子的中篇床邊故事';
+const CATS = ["西遊記", "西洋經典長篇", "世界經典童話", "一千零一夜", "中國經典故事", "中外名人故事"];
+const STORIES = [{"n":1,"t":"石猴出世","c":0,"d":639,"m":"又勇敢、又願意努力學習，就會越來越厲害。"},{"n":2,"t":"拜師學藝","c":0,"d":576,"m":"學本領要有耐心，學會了也要謙虛，不要拿來炫耀。"},{"n":3,"t":"龍宮借寶","c":0,"d":653,"m":"小小的工作認真做也很了不起；生氣時先深呼吸，再好好說。"}];
+
+const $ = id => document.getElementById(id);
+const audio = new Audio();
+audio.preload = 'none';
+const KEY = 'bedtime-stories-long-v1';
+const SPEEDS = [1, 1.2, 0.85];
+let cur = -1, resumeAt = 0, pendingSeek = 0, seeking = false;
+let speedIdx = 0;
+
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fileOf = s => 'audio/' + String(s.n).padStart(2, '0') + '.mp3';
+function save(index, time) {
+  try { localStorage.setItem(KEY, JSON.stringify({i: index, t: Math.floor(time || 0)})); } catch (e) {}
+}
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+}
+
+// story list
+CATS.forEach((name, ci) => {
+  const items = STORIES.filter(s => s.c === ci);
+  if (!items.length) return;
+  const chip = document.createElement('a');
+  chip.href = '#cat' + ci;
+  chip.textContent = name;
+  $('chips').appendChild(chip);
+  const sec = document.createElement('section');
+  sec.id = 'cat' + ci;
+  const h2 = document.createElement('h2');
+  h2.textContent = name;
+  const small = document.createElement('small');
+  small.textContent = items.length + ' 則';
+  h2.appendChild(small);
+  sec.appendChild(h2);
+  const ol = document.createElement('ol');
+  items.forEach(s => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = 'story';
+    b.id = 's' + s.n;
+    b.innerHTML = '<span class="num"></span><span class="body"><span class="title"><span class="name"></span><span class="dur"></span></span><span class="moral"></span></span>';
+    b.querySelector('.num').textContent = s.n;
+    b.querySelector('.name').textContent = s.t;
+    b.querySelector('.dur').textContent = fmt(s.d);
+    b.querySelector('.moral').textContent = s.m;
+    b.addEventListener('click', () => {
+      const i = STORIES.indexOf(s);
+      if (i === cur && audio.src) toggle(); else play(i, i === cur ? resumeAt : 0);
+    });
+    li.appendChild(b);
+    ol.appendChild(li);
+  });
+  sec.appendChild(ol);
+  $('list').appendChild(sec);
+});
+
+function setIcon(playing) {
+  $('playIcon').innerHTML = playing ? '<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  $('playBtn').setAttribute('aria-label', playing ? '暫停' : '播放');
+}
+function highlight(scroll) {
+  document.querySelectorAll('.story.playing').forEach(e => e.classList.remove('playing'));
+  if (cur < 0) return;
+  const el = $('s' + STORIES[cur].n);
+  if (!el) return;
+  el.classList.add('playing');
+  if (scroll) el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+function showNow(prefix) {
+  const s = STORIES[cur];
+  $('nowTitle').textContent = (prefix || '') + s.n + '. ' + s.t;
+  $('nowCat').textContent = CATS[s.c];
+  $('dur').textContent = fmt(s.d);
+}
+function setMedia() {
+  if (!('mediaSession' in navigator) || cur < 0) return;
+  const s = STORIES[cur];
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({title: s.t, artist: CATS[s.c], album: ALBUM});
+  } catch (e) {}
+  const handlers = {
+    play: () => audio.play(),
+    pause: () => audio.pause(),
+    previoustrack: () => prev(),
+    nexttrack: () => next(),
+    seekto: e => { if (e.seekTime != null) audio.currentTime = e.seekTime; }
+  };
+  for (const [action, fn] of Object.entries(handlers)) {
+    try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+  }
+}
+
+// Download the coming stories while the network is there. When the screen is off, the phone
+// may cut the network; the next story then still starts from the downloaded copy.
+const AUDIO_CACHE = KEY + '-audio';
+let ready = null;     // {i, url}: the next story, already loaded from the downloaded copy
+let current = null;   // blob URL of the story playing now, if it came from a downloaded copy
+let fetching = false;
+function upcoming(from) {
+  const out = [];
+  let sum = 0;
+  for (let i = from + 1; i < STORIES.length && sum < 2700 && out.length < 25; i++) {
+    out.push(i);
+    sum += STORIES[i].d;
+  }
+  return out;
+}
+async function openCache() {
+  try { return 'caches' in window ? await caches.open(AUDIO_CACHE) : null; } catch (e) { return null; }
+}
+async function prepareNext() {
+  const i = cur + 1;
+  if (i >= STORIES.length || (ready && ready.i === i)) return;
+  try {
+    const c = await openCache();
+    const r = c && await c.match(fileOf(STORIES[i]));
+    if (!r) return;
+    const url = URL.createObjectURL(await r.blob());
+    if (cur + 1 !== i) { URL.revokeObjectURL(url); return; }
+    if (ready) URL.revokeObjectURL(ready.url);
+    ready = {i, url};
+  } catch (e) {}
+}
+async function prefetch() {
+  if (fetching || cur < 0) return;
+  fetching = true;
+  try {
+    const c = await openCache();
+    if (!c) return;
+    const want = [cur, ...upcoming(cur)];
+    const keep = new Set(want.map(i => new URL(fileOf(STORIES[i]), location.href).href));
+    for (const req of await c.keys()) if (!keep.has(req.url)) await c.delete(req);
+    for (const i of want) {
+      const url = fileOf(STORIES[i]);
+      if (!(await c.match(url))) {
+        const r = await fetch(url);
+        if (r.status === 200) await c.put(url, r);
+      }
+      if (i === cur + 1) await prepareNext();
+    }
+  } catch (e) {
+  } finally {
+    fetching = false;
+  }
+  prepareNext();
+}
+
+function play(i, at) {
+  cur = i;
+  const s = STORIES[i];
+  let src = fileOf(s);
+  if (ready && ready.i === i) { src = ready.url; ready = null; }
+  else if (ready) { URL.revokeObjectURL(ready.url); ready = null; }
+  const old = current;
+  current = src.startsWith('blob:') ? src : null;
+  audio.src = src;
+  if (old && old !== current) URL.revokeObjectURL(old);
+  audio.playbackRate = SPEEDS[speedIdx];
+  pendingSeek = at || 0;
+  resumeAt = 0;
+  $('cur').textContent = fmt(pendingSeek);
+  $('seek').value = 0;
+  showNow();
+  highlight(true);
+  setMedia();
+  audio.play().catch(() => setIcon(false));
+  save(i, pendingSeek);
+  prefetch();
+}
+function toggle() {
+  if (cur < 0) { play(0, 0); return; }
+  if (!audio.src) { play(cur, resumeAt); return; }
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+}
+function prev() {
+  if (cur < 0) return;
+  if (audio.src && audio.currentTime > 5) { audio.currentTime = 0; return; }
+  if (cur > 0) play(cur - 1, 0);
+}
+function next() {
+  if (cur < STORIES.length - 1) play(cur + 1, 0);
+}
+
+// If a story cannot load (for example the network was cut), try again a few times,
+// using the downloaded copy when there is one.
+let retries = 0;
+audio.addEventListener('playing', () => { retries = 0; });
+audio.addEventListener('error', () => {
+  if (cur < 0 || retries >= 5) { setIcon(false); return; }
+  retries++;
+  const i = cur, t = audio.currentTime || 0;
+  setTimeout(async () => {
+    if (cur !== i) return;
+    try {
+      const c = await openCache();
+      const r = c && await c.match(fileOf(STORIES[i]));
+      if (r) {
+        if (ready) URL.revokeObjectURL(ready.url);
+        ready = {i, url: URL.createObjectURL(await r.blob())};
+      }
+    } catch (e) {}
+    play(i, t);
+  }, 3000 * retries);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  if (pendingSeek) { try { audio.currentTime = pendingSeek; } catch (e) {} pendingSeek = 0; }
+  audio.playbackRate = SPEEDS[speedIdx];
+});
+audio.addEventListener('play', () => {
+  setIcon(true);
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+});
+audio.addEventListener('pause', () => {
+  setIcon(false);
+  if (cur >= 0) save(cur, audio.currentTime);
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+});
+let lastSaved = 0;
+audio.addEventListener('timeupdate', () => {
+  if (cur < 0) return;
+  const d = audio.duration || STORIES[cur].d;
+  $('cur').textContent = fmt(audio.currentTime);
+  $('dur').textContent = fmt(d);
+  if (!seeking && d) $('seek').value = Math.round(audio.currentTime / d * 1000);
+  if (Date.now() - lastSaved > 5000) { lastSaved = Date.now(); save(cur, audio.currentTime); }
+});
+audio.addEventListener('ended', () => {
+  if (cur < STORIES.length - 1) next(); else { setIcon(false); letScreenSleep(); }
+});
+
+const seek = $('seek');
+seek.addEventListener('input', () => {
+  seeking = true;
+  const d = audio.duration || (cur >= 0 ? STORIES[cur].d : 0);
+  $('cur').textContent = fmt(seek.value / 1000 * d);
+});
+seek.addEventListener('change', () => {
+  const d = audio.duration || 0;
+  if (d) audio.currentTime = seek.value / 1000 * d;
+  seeking = false;
+});
+
+$('playBtn').addEventListener('click', toggle);
+$('prevBtn').addEventListener('click', prev);
+$('nextBtn').addEventListener('click', next);
+$('speedBtn').addEventListener('click', () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  audio.playbackRate = SPEEDS[speedIdx];
+  $('speedBtn').textContent = '速度 ' + SPEEDS[speedIdx] + 'x';
+  $('speedBtn').classList.toggle('on', speedIdx !== 0);
+});
+// Lights off: the screen turns fully black but stays on, so the phone does not go into its
+// screen-off power saving and the stories keep playing. Tap twice to come back.
+let wakeLock = null, darkOn = false, lastTap = 0, hintTimer = null;
+async function keepScreenOn() {
+  if (wakeLock) return true;
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return false;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+    return true;
+  } catch (e) { return false; }
+}
+function letScreenSleep() {
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+function hint(text) {
+  const h = $('darkHint');
+  h.textContent = text;
+  h.classList.remove('fade');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => h.classList.add('fade'), 3500);
+}
+async function setDark(on) {
+  darkOn = on;
+  $('dark').classList.toggle('on', on);
+  if (on) {
+    if (audio.paused) toggle();
+    try {
+      if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI: 'hide'});
+    } catch (e) {}
+    const ok = await keepScreenOn();
+    hint(ok ? '故事會繼續播，點兩下螢幕回來' : '這個瀏覽器沒辦法讓螢幕保持開著，建議改用 Chrome。點兩下螢幕回來');
+  } else {
+    letScreenSleep();
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+  }
+}
+$('darkBtn').addEventListener('click', () => setDark(true));
+$('dark').addEventListener('click', () => {
+  const t = Date.now();
+  if (t - lastTap < 450) { lastTap = 0; setDark(false); }
+  else { lastTap = t; hint('再點一下就回來'); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (darkOn && document.visibilityState === 'visible' && !audio.paused) keepScreenOn();
+});
+
+// pick up where the listener stopped last time
+const saved = loadSaved();
+if (saved && saved.i >= 0 && saved.i < STORIES.length) {
+  cur = saved.i;
+  resumeAt = saved.t || 0;
+  showNow('上次聽到：');
+  $('cur').textContent = fmt(resumeAt);
+  highlight(false);
+}
+</script>
+</body>
+</html>
